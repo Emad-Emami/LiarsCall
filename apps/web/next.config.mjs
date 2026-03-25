@@ -1,6 +1,5 @@
-import type { NextConfig } from 'next'
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   transpilePackages: ['@liars-call/ui', '@liars-call/shared', '@liars-call/avatar'],
   images: {
     remotePatterns: [

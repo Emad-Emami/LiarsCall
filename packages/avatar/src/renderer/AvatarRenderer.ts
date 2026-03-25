@@ -19,7 +19,7 @@ export class AvatarRenderer {
   private scene: THREE.Scene
   private camera: THREE.PerspectiveCamera
   private avatarRoot: THREE.Group | null = null
-  private morphTargetMeshes: THREE.SkinnedMesh[] = []
+  private morphTargetMeshes: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material | THREE.Material[]>[] = []
   private neckBone: THREE.Bone | null = null
 
   constructor(private options: AvatarRendererOptions) {
@@ -54,7 +54,9 @@ export class AvatarRenderer {
     this.morphTargetMeshes = []
     this.avatarRoot.traverse((obj) => {
       if (obj instanceof THREE.SkinnedMesh && obj.morphTargetInfluences) {
-        this.morphTargetMeshes.push(obj)
+        this.morphTargetMeshes.push(
+          obj as THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material | THREE.Material[]>,
+        )
       }
       if (obj instanceof THREE.Bone && obj.name.toLowerCase().includes('neck')) {
         this.neckBone = obj

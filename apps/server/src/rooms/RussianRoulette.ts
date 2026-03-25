@@ -1,4 +1,5 @@
-import { Room, Client } from 'colyseus'
+import { Room } from 'colyseus'
+import type { Client } from 'colyseus'
 import { RussianRouletteState } from '../schemas/RussianRouletteState'
 import type { RussianRouletteAction } from '@liars-call/shared'
 
@@ -6,9 +7,9 @@ const MAX_PLAYERS = 8
 const TURN_TIMER_DEFAULT = 60 // seconds
 
 export class RussianRouletteRoom extends Room<RussianRouletteState> {
-  maxClients = MAX_PLAYERS
+  override maxClients = MAX_PLAYERS
 
-  onCreate(options: { isPrivate?: boolean; turnTimer?: number }) {
+  override onCreate(options: { isPrivate?: boolean; turnTimer?: number }) {
     this.setState(new RussianRouletteState())
     this.state.isPrivate = options.isPrivate ?? false
     this.state.turnTimerSeconds = options.turnTimer ?? TURN_TIMER_DEFAULT
@@ -41,7 +42,7 @@ export class RussianRouletteRoom extends Room<RussianRouletteState> {
     })
   }
 
-  onJoin(client: Client, options: { displayName: string; avatarId: string }) {
+  override onJoin(client: Client, options: { displayName: string; avatarId: string }) {
     const player = this.state.addPlayer(client.sessionId, {
       displayName: options.displayName ?? 'Anonymous',
       avatarId: options.avatarId ?? 'default',
@@ -50,22 +51,23 @@ export class RussianRouletteRoom extends Room<RussianRouletteState> {
     this.broadcast('player_joined', { playerId: player.id, displayName: player.displayName })
   }
 
-  onLeave(client: Client, consented: boolean) {
+  override onLeave(client: Client, consented: boolean) {
     if (consented) {
       this.state.removePlayer(client.sessionId)
     } else {
       // Allow reconnect window
-      this.allowReconnection(client, 30)
-        .then(() => {
+      void (async () => {
+        try {
+          await (this.allowReconnection(client, 30) as unknown as Promise<void>)
           this.state.setPlayerConnected(client.sessionId, true)
-        })
-        .catch(() => {
+        } catch {
           this.state.removePlayer(client.sessionId)
-        })
+        }
+      })()
     }
   }
 
-  onDispose() {
+  override onDispose() {
     console.log(`Room ${this.roomId} disposed`)
   }
 

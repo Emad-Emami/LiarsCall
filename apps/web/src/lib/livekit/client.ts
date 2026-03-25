@@ -1,4 +1,4 @@
-import { Room, RoomOptions, VideoPresets } from 'livekit-client'
+import { Room, VideoPresets, type RoomOptions } from 'livekit-client'
 
 const defaultRoomOptions: RoomOptions = {
   adaptiveStream: true,

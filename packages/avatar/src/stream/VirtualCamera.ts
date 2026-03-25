@@ -14,8 +14,7 @@ export class VirtualCamera {
   }
 
   captureCanvas(canvas: HTMLCanvasElement): MediaStream {
-    // @ts-expect-error captureStream exists in browser but not in TS lib types
-    const stream = canvas.captureStream(this.frameRate) as MediaStream
+    const stream = canvas.captureStream(this.frameRate)
     this.stream = stream
     return stream
   }
