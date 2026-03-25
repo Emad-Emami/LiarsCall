@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', ui-sans-serif, system-ui;
+    --font-display: 'Syne', 'Inter', ui-sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+}
+
+@layer utilities {
+  .glow-primary {
+    box-shadow: 0 0 16px rgba(91, 110, 245, 0.5);
+  }
+  .glow-danger {
+    box-shadow: 0 0 16px rgba(232, 64, 64, 0.5);
+  }
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+  }
+}
