@@ -37,15 +37,24 @@ Complex components get their own folder:
 
 ```
 ComponentName/
-├── index.ts                     ← barrel re-export
-├── ComponentName.tsx            ← implementation
-├── ComponentName.types.ts       ← prop types
-├── ComponentName.constants.ts   ← (optional) component-specific constants
-├── ComponentName.helpers.ts     ← (optional) pure utility functions
-├── ComponentName.test.tsx       ← (optional) tests
-└── components/                  ← (optional) sub-components
+├── index.ts                          ← barrel re-export
+├── ComponentName.tsx                 ← implementation
+├── ComponentName.types.ts            ← prop types
+├── ComponentName.constants.ts        ← (optional) component-specific constants
+├── ComponentName.helpers.ts          ← (optional) pure utility functions
+├── ComponentName.context.ts          ← (optional) React context for this component
+├── ComponentName.hooks.ts            ← (optional) single hook for this component
+├── hooks/                            ← (optional) multiple hooks — one file per hook
+│   └── useComponentName.ts
+├── tests/                            ← (optional) tests
+│   └── ComponentName.test.tsx
+└── components/                       ← (optional) sub-components
     └── SubComponent.tsx
 ```
+
+- Tests always live in `./ComponentName/tests/ComponentName.test.tsx` — never as a flat sibling file.
+- If the component needs one hook, co-locate it as `ComponentName.hooks.ts`.
+- If the component needs multiple hooks, put each in `./ComponentName/hooks/useHookName.ts`.
 
 Simple components can be a single file (e.g. `packages/ui/src/components/Button.tsx`).
 

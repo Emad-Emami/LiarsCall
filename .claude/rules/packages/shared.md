@@ -56,9 +56,9 @@ export const REACTION_EMOTES = ['👀', '😂', '😱', '😤', '🤔', '✌️'
 export type ReactionEmote = (typeof REACTION_EMOTES)[number]
 ```
 
-### Interface vs Type
+### Type vs Interface
 
-This package uses `interface` for data shapes (allows declaration merging for Colyseus schema interop). This is the one place where `interface` is preferred over `type`.
+This package uses `type` for all data shapes — consistent with the rest of the monorepo. Never use `interface`.
 
 ### Backward compatibility
 

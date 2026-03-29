@@ -23,8 +23,8 @@ import type { GamePhase } from '@liars-call/shared'
 
 ## Types vs Interfaces
 
-- Shared package (`@liars-call/shared`) uses `interface` for exported data shapes — this is intentional for declaration merging with Colyseus schemas.
-- Application code (apps/web, apps/server) should prefer `type` for local type aliases.
+- Always use `type` for all type definitions across the monorepo — shared package, web, and server.
+- Never use `interface` — `type` aliases are consistent, composable, and work everywhere `interface` does.
 - Never define types inline in `.tsx` implementation files — extract to a co-located `.types.ts` file when the type is used across multiple files.
 
 ## Functions & Components

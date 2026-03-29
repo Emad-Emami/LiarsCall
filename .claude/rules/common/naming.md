@@ -7,7 +7,7 @@
 | React component file  | PascalCase                    | `PlayerTile.tsx`                     |
 | Component folder      | PascalCase                    | `PlayerTile/`, `GameBoard/`          |
 | Non-component TS file | camelCase                     | `game.store.ts`, `livekit.ts`        |
-| Test file             | same name + `.test`           | `PlayerTile.test.tsx`                |
+| Test file             | in `tests/` subfolder         | `PlayerTile/tests/PlayerTile.test.tsx` |
 | Hook file             | camelCase, `use` prefix       | `useGameStore.ts`                    |
 | Constant file         | camelCase                     | `game.constants.ts`                  |
 | Types file            | same name + `.types`          | `game.types.ts`, `avatar.types.ts`   |

@@ -30,7 +30,7 @@ import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { GamePhase, Player } from '@liars-call/shared'
 
-interface GameState {
+type GameState = {
   // State
   phase: GamePhase
   players: Player[]
