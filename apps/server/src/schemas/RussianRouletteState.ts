@@ -1,4 +1,5 @@
 import { Schema, MapSchema, ArraySchema, type } from '@colyseus/schema'
+import type { GamePhase } from '@liars-call/shared'
 
 export class CylinderState extends Schema {
   @type('uint8') chambers = 6
@@ -19,7 +20,7 @@ export class PlayerState extends Schema {
 }
 
 export class RussianRouletteState extends Schema {
-  @type('string') phase: 'lobby' | 'playing' | 'round_end' | 'game_over' = 'lobby'
+  @type('string') phase: GamePhase = 'lobby'
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>()
   @type('string') currentPlayerId = ''
   @type('uint8') roundNumber = 0

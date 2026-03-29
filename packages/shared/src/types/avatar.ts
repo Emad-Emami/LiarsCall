@@ -1,4 +1,6 @@
-export type AvatarCategory = 'celebrity' | 'animal' | 'politician'
+import type { AVATAR_CATEGORIES } from '../constants/avatar'
+
+export type AvatarCategory = (typeof AVATAR_CATEGORIES)[number]
 
 export type AvatarCatalogItem = {
   id: string

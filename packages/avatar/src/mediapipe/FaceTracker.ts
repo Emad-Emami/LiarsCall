@@ -55,7 +55,7 @@ export class FaceTracker {
 
     const flat = new Float32Array(landmarks.length * 3)
     for (let i = 0; i < landmarks.length; i++) {
-      const lm = landmarks[i]!
+      const lm = landmarks[i]! // loop index is 0..landmarks.length-1, always within bounds
       flat[i * 3] = lm.x
       flat[i * 3 + 1] = lm.y
       flat[i * 3 + 2] = lm.z
@@ -77,11 +77,11 @@ export class FaceTracker {
     const matrix = result.facialTransformationMatrixes?.[0]
     if (!matrix) return { yaw: 0, pitch: 0, roll: 0 }
 
-    // Extract Euler angles from 4x4 transformation matrix
+    // Extract Euler angles from 4x4 transformation matrix (16 elements, indices 0–15 always defined)
     const m = matrix.data
-    const pitch = Math.asin(-m[9]!)
-    const yaw = Math.atan2(m[8]!, m[10]!)
-    const roll = Math.atan2(m[1]!, m[5]!)
+    const pitch = Math.asin(-m[9]!) // index 9 is always present in a 4×4 matrix
+    const yaw = Math.atan2(m[8]!, m[10]!) // indices 8, 10 always present
+    const roll = Math.atan2(m[1]!, m[5]!) // indices 1, 5 always present
 
     return {
       yaw: yaw * (180 / Math.PI),

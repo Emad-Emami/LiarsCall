@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { GamePhase, Player, GameSettings } from '@liars-call/shared'
 
-interface GameState {
+type GameState = {
   phase: GamePhase
   players: Player[]
   currentPlayerId: string | null
@@ -18,6 +18,7 @@ interface GameState {
   updatePlayer: (id: string, updates: Partial<Player>) => void
   reset: () => void
 }
+
 
 const initialState = {
   phase: 'lobby' as GamePhase,

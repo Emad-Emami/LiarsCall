@@ -1,4 +1,7 @@
 import type { GameMode, GamePhase } from './game'
+import type { REACTION_EMOTES } from '../constants/game'
+
+export type ReactionEmote = (typeof REACTION_EMOTES)[number]
 
 export type Room = {
   id: string
@@ -30,6 +33,6 @@ export type ChatMessage = {
 
 export type ReactionEvent = {
   playerId: string
-  emote: string
+  emote: ReactionEmote
   timestamp: number
 }

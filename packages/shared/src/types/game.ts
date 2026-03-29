@@ -1,6 +1,14 @@
-export type GamePhase = 'lobby' | 'playing' | 'round_end' | 'game_over'
+import type {
+  GAME_PHASES,
+  GAME_MODES,
+  CARD_VALUES,
+  GAME_EVENT_TYPES,
+  ROULETTE_ACTION_TYPES,
+} from '../constants/game'
 
-export type GameMode = 'russian-roulette' | 'liars-dice' | 'bluff-card'
+export type GamePhase = (typeof GAME_PHASES)[number]
+
+export type GameMode = keyof typeof GAME_MODES
 
 export type GameSettings = {
   mode: GameMode
@@ -11,6 +19,8 @@ export type GameSettings = {
   isPrivate: boolean
 }
 
+export type CardValue = (typeof CARD_VALUES)[number]
+
 export type CardPlay = {
   playerId: string
   claimedValue: CardValue
@@ -18,10 +28,10 @@ export type CardPlay = {
   timestamp: number
 }
 
-export type CardValue = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6'
+export type RouletteActionType = (typeof ROULETTE_ACTION_TYPES)[number]
 
 export type RussianRouletteAction = {
-  type: 'play_card' | 'call_bluff' | 'spin_cylinder' | 'pass'
+  type: RouletteActionType
   playerId: string
   payload?: CardPlay
 }
@@ -41,18 +51,10 @@ export type RoundResult = {
   wasActualBluff: boolean
 }
 
+export type GameEventType = (typeof GAME_EVENT_TYPES)[number]
+
 export type GameEvent = {
   type: GameEventType
   payload: Record<string, unknown>
   timestamp: number
 }
-
-export type GameEventType =
-  | 'game_started'
-  | 'turn_started'
-  | 'card_played'
-  | 'bluff_called'
-  | 'cylinder_spun'
-  | 'player_eliminated'
-  | 'round_ended'
-  | 'game_over'
