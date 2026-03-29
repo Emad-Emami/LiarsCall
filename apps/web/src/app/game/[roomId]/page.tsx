@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-interface Props {
+type Props = {
   params: { roomId: string }
 }
 

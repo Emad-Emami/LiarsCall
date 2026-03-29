@@ -35,14 +35,51 @@ import type { GamePhase } from '@liars-call/shared'
 
 ## Constants Pattern
 
-When defining string literal unions, prefer `as const` arrays and derive the type:
+**Always** define string literal unions as `as const` arrays — never write `type Foo = 'a' | 'b' | 'c'` directly. This applies everywhere: shared constants, component constants, server constants.
+
+### Strict file responsibility
+
+Each file type has exactly one responsibility — never mix them:
+
+| File | Only contains |
+| ---- | ------------- |
+| `*.constants.ts` | `const` declarations — no `type` exports |
+| `*.types.ts` | `type` declarations — no `const` exports |
+| `*.helpers.ts` | pure functions — no `type` or `const` exports |
+| `*.context.ts` | React context — no `const` or standalone `type` exports |
+| `*.hooks.ts` | React hooks — no `const` or standalone `type` exports |
+
+### Pattern
+
+The `as const` array lives in `.constants.ts`. The derived type lives in `.types.ts`, using `import type` + `typeof` to reference the array:
 
 ```ts
-// constants/game.ts
-export const REACTION_EMOTES = ['👀', '😂', '😱', '😤', '🤔', '✌️'] as const
+// WRONG — type alias exported from a constants file
+// Button.constants.ts
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]  // ← no types in constants
 
-// Derive the type
-export type ReactionEmote = (typeof REACTION_EMOTES)[number]
+// WRONG — inline string literal union instead of as const
+// Button.types.ts
+export type ButtonVariant = 'primary' | 'danger' | 'ghost' | 'outline'
+
+// CORRECT — Button.constants.ts (only constants)
+export const BUTTON_VARIANTS = ['primary', 'danger', 'ghost', 'outline'] as const
+
+// CORRECT — Button.types.ts (only types)
+import type { BUTTON_VARIANTS } from './Button.constants'
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]
+```
+
+When a constants file needs exhaustiveness on a record keyed by a variant, use `satisfies` with an inline `typeof` — no import from the types file needed, no circular dependency:
+
+```ts
+// Button.constants.ts
+export const VARIANT_CLASSES = {
+  primary: '...',
+  danger: '...',
+  ghost: '...',
+  outline: '...',
+} satisfies Record<(typeof BUTTON_VARIANTS)[number], string>
 ```
 
 ## Generics

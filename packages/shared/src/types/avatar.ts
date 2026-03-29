@@ -1,6 +1,6 @@
 export type AvatarCategory = 'celebrity' | 'animal' | 'politician'
 
-export interface AvatarCatalogItem {
+export type AvatarCatalogItem = {
   id: string
   name: string
   category: AvatarCategory
@@ -11,13 +11,13 @@ export interface AvatarCatalogItem {
   isLimitedEdition: boolean
 }
 
-export interface OwnedAvatar {
+export type OwnedAvatar = {
   avatarId: string
   unlockedAt: string
   purchasedAt: string | null
 }
 
-export interface FaceLandmarks {
+export type FaceLandmarks = {
   landmarks: Float32Array // 468 × 3 (x, y, z) from MediaPipe
   headRotation: {
     yaw: number
@@ -27,7 +27,7 @@ export interface FaceLandmarks {
   blendShapes: BlendShapeCoefficients
 }
 
-export interface BlendShapeCoefficients {
+export type BlendShapeCoefficients = {
   mouthOpen: number
   mouthSmile: number
   eyeBlinkLeft: number

@@ -2,7 +2,7 @@ export type GamePhase = 'lobby' | 'playing' | 'round_end' | 'game_over'
 
 export type GameMode = 'russian-roulette' | 'liars-dice' | 'bluff-card'
 
-export interface GameSettings {
+export type GameSettings = {
   mode: GameMode
   maxPlayers: number
   minPlayers: number
@@ -11,7 +11,7 @@ export interface GameSettings {
   isPrivate: boolean
 }
 
-export interface CardPlay {
+export type CardPlay = {
   playerId: string
   claimedValue: CardValue
   count: number
@@ -20,20 +20,20 @@ export interface CardPlay {
 
 export type CardValue = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6'
 
-export interface RussianRouletteAction {
+export type RussianRouletteAction = {
   type: 'play_card' | 'call_bluff' | 'spin_cylinder' | 'pass'
   playerId: string
   payload?: CardPlay
 }
 
-export interface CylinderState {
+export type CylinderState = {
   chambers: number
   loadedChambers: number
   currentPosition: number
   firedPositions: number[]
 }
 
-export interface RoundResult {
+export type RoundResult = {
   roundNumber: number
   eliminatedPlayerId: string | null
   calledBluff: boolean
@@ -41,7 +41,7 @@ export interface RoundResult {
   wasActualBluff: boolean
 }
 
-export interface GameEvent {
+export type GameEvent = {
   type: GameEventType
   payload: Record<string, unknown>
   timestamp: number

@@ -1,7 +1,7 @@
 import type { CylinderState } from './game'
 import type { AvatarCategory } from './avatar'
 
-export interface Player {
+export type Player = {
   id: string
   displayName: string
   avatarId: string
@@ -14,7 +14,7 @@ export interface Player {
   stats: PlayerStats
 }
 
-export interface PlayerStats {
+export type PlayerStats = {
   gamesPlayed: number
   gamesWon: number
   bluffsCalled: number
@@ -23,7 +23,7 @@ export interface PlayerStats {
   survivedPulls: number
 }
 
-export interface PlayerProfile {
+export type PlayerProfile = {
   id: string
   displayName: string
   bio: string | null

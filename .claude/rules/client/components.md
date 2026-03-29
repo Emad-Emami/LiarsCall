@@ -33,13 +33,13 @@ import { GAME_CONSTANTS } from '@liars-call/shared'
 
 ## Component Folder Structure
 
-Complex components get their own folder:
+**Every component gets its own folder** — no exceptions. Even small components like `Button` have prop types and constants that belong in separate files.
 
 ```
 ComponentName/
 ├── index.ts                          ← barrel re-export
-├── ComponentName.tsx                 ← implementation
-├── ComponentName.types.ts            ← prop types
+├── ComponentName.tsx                 ← implementation only — no inline types or constants
+├── ComponentName.types.ts            ← prop types (always required)
 ├── ComponentName.constants.ts        ← (optional) component-specific constants
 ├── ComponentName.helpers.ts          ← (optional) pure utility functions
 ├── ComponentName.context.ts          ← (optional) React context for this component
@@ -52,11 +52,11 @@ ComponentName/
     └── SubComponent.tsx
 ```
 
+- `index.ts` is a barrel that re-exports only the public API (the component function and its props type).
+- `ComponentName.tsx` must contain **only** the component implementation — import types from `.types.ts` and constants from `.constants.ts`.
 - Tests always live in `./ComponentName/tests/ComponentName.test.tsx` — never as a flat sibling file.
 - If the component needs one hook, co-locate it as `ComponentName.hooks.ts`.
 - If the component needs multiple hooks, put each in `./ComponentName/hooks/useHookName.ts`.
-
-Simple components can be a single file (e.g. `packages/ui/src/components/Button.tsx`).
 
 ## Tailwind CSS Rules
 

@@ -1,6 +1,6 @@
 import type { GameMode, GamePhase } from './game'
 
-export interface Room {
+export type Room = {
   id: string
   code: string // short invite code e.g. "ABC-123"
   hostId: string
@@ -12,7 +12,7 @@ export interface Room {
   createdAt: string
 }
 
-export interface RoomSettings {
+export type RoomSettings = {
   mode: GameMode
   maxPlayers: number
   turnTimerSeconds: number | null
@@ -20,7 +20,7 @@ export interface RoomSettings {
   password?: string
 }
 
-export interface ChatMessage {
+export type ChatMessage = {
   id: string
   playerId: string
   playerName: string
@@ -28,7 +28,7 @@ export interface ChatMessage {
   timestamp: number
 }
 
-export interface ReactionEvent {
+export type ReactionEvent = {
   playerId: string
   emote: string
   timestamp: number

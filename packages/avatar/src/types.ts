@@ -1,10 +1,10 @@
-export interface HeadRotation {
+export type HeadRotation = {
   yaw: number   // left/right
   pitch: number // up/down
   roll: number  // tilt
 }
 
-export interface BlendShapes {
+export type BlendShapes = {
   mouthOpen: number       // 0–1
   mouthSmile: number      // 0–1
   eyeBlinkLeft: number    // 0–1
@@ -14,7 +14,7 @@ export interface BlendShapes {
   browOuterUpRight: number // 0–1
 }
 
-export interface TrackingResult {
+export type TrackingResult = {
   detected: boolean
   headRotation: HeadRotation
   blendShapes: BlendShapes
@@ -22,7 +22,7 @@ export interface TrackingResult {
   timestamp: number
 }
 
-export interface AvatarRendererOptions {
+export type AvatarRendererOptions = {
   canvas: HTMLCanvasElement | OffscreenCanvas
   modelUrl: string
   width: number
