@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Self-contained face tracking and 3D avatar rendering pipeline. Takes webcam video input, extracts face landmarks via MediaPipe, and drives a GLTF avatar model in Three.js.
+Self-contained face tracking and 3D avatar rendering pipeline. Takes webcam video input, extracts face landmarks via MediaPipe, and drives a GLTF/GLB or VRM avatar model in Three.js.
 
 ## Structure
 
@@ -13,7 +13,8 @@ packages/avatar/src/
 ├── mediapipe/
 │   └── FaceTracker.ts              ← MediaPipe FaceLandmarker wrapper
 ├── renderer/
-│   └── AvatarRenderer.ts           ← Three.js scene, model loading, morph target application
+│   ├── AvatarRenderer.ts           ← GLTF/GLB renderer — morph targets via MORPH_MAP
+│   └── VRMAvatarRenderer.ts        ← VRM renderer — expressions via VRMExpressionPresetName
 └── stream/
     └── VirtualCamera.ts            ← (future) virtual camera output for LiveKit
 ```
@@ -38,26 +39,42 @@ packages/avatar/src/
 
 ## Avatar Rendering Rules
 
-### AvatarRenderer
+### Two Renderers
 
-- Creates a Three.js `WebGLRenderer` with `alpha: true` and `antialias: true` for compositing over the game UI.
-- Uses `GLTFLoader` to load avatar models from Cloudflare R2 CDN.
-- Applies tracking data by mapping GLTF blend shape names → `BlendShapes` coefficients via `MORPH_MAP`.
-- Head rotation is applied to the neck bone with dampening factors (yaw × 0.6, pitch × 0.5, roll × 0.4).
+| Renderer | Format | Bone detection | Expression system |
+|---|---|---|---|
+| `AvatarRenderer` | GLTF / GLB | `THREE.Bone` named `*neck*` | Morph targets via `MORPH_MAP` |
+| `VRMAvatarRenderer` | VRM | `VRMHumanBoneName.Neck` | `VRMExpressionPresetName` via `expressionManager` |
 
-### Model Requirements
+- Use `VRMAvatarRenderer` for `.vrm` files — preferred format for game avatars (VRoid, Booth, etc.).
+- Use `AvatarRenderer` for `.glb`/`.gltf` files with custom rigging.
+- Both share the same `AvatarRendererOptions` type and the same `loadModel` / `applyTracking` / `render` / `dispose` API.
+- Camera is auto-framed after `loadModel()` based on the model's bounding box — no hardcoded positions.
+- Both renderers apply the same dampening factors: yaw × 0.6, pitch × 0.5, roll × 0.4.
+- `VRMAvatarRenderer.render()` calls `vrm.update(delta)` every frame — required for spring bones and look-at.
 
-- Avatar models must be in GLTF/GLB format.
-- Models must include a rigged skeleton with a bone whose name contains `'neck'` (case-insensitive).
-- Models must include morph targets with standard naming: `jawOpen`, `mouthSmile_L`, `eyeBlink_L`, `browInnerUp`, etc.
-- Camera is positioned for chest-and-above framing: `position(0, 1.4, 2.2)` looking at `(0, 1.4, 0)`.
+### GLTF Model Requirements
+
+- Must include a rigged skeleton with a `THREE.Bone` whose name contains `'neck'` (case-insensitive).
+- Must include morph targets named: `jawOpen`, `mouthSmile_L`, `mouthSmile_R`, `eyeBlink_L`, `eyeBlink_R`, `browInnerUp`, `browOuterUp_L`, `browOuterUp_R`.
+
+### VRM Model Requirements
+
+- Standard VRM 1.0 humanoid skeleton (exported from VRoid Studio or compatible tools).
+- Must define at least the standard expression presets: `aa`, `happy`, `blinkLeft`, `blinkRight`, `surprised`.
+- Spring bone physics are handled automatically by `@pixiv/three-vrm`.
 
 ### Lifecycle
 
 Every renderer instance must be properly disposed to prevent GPU memory leaks:
 
 ```ts
-const renderer = new AvatarRenderer(options)
+// Auto-detect VRM vs GLTF by extension
+const isVrm = modelUrl.endsWith('.vrm')
+const renderer = isVrm
+  ? new VRMAvatarRenderer(options)
+  : new AvatarRenderer(options)
+
 await renderer.loadModel(modelUrl)
 
 // Render loop
@@ -73,9 +90,9 @@ renderer.dispose()
 faceTracker.dispose()
 ```
 
-## Morph Target Mapping
+## Morph Target Mapping (GLTF)
 
-The `MORPH_MAP` connects GLTF blend shape names to tracking coefficients:
+The `MORPH_MAP` in `AvatarRenderer.ts` connects GLTF blend shape names to tracking coefficients:
 
 | GLTF Morph Target | Tracking Coefficient |
 | ------------------ | -------------------- |
@@ -87,7 +104,17 @@ The `MORPH_MAP` connects GLTF blend shape names to tracking coefficients:
 | `browOuterUp_L`    | `browOuterUpLeft`    |
 | `browOuterUp_R`    | `browOuterUpRight`   |
 
-When adding new blend shapes, update both the `MORPH_MAP` in `AvatarRenderer.ts` and the `BlendShapeCoefficients` type in `@liars-call/shared`.
+## Expression Mapping (VRM)
+
+The `EXPRESSION_MAP` in `VRMAvatarRenderer.ts` connects VRM preset names to tracking coefficients:
+
+| VRM Expression Preset | Tracking Coefficient |
+| --------------------- | -------------------- |
+| `aa`                  | `mouthOpen`          |
+| `happy`               | `mouthSmile`         |
+| `blinkLeft`           | `eyeBlinkLeft`       |
+| `blinkRight`          | `eyeBlinkRight`      |
+| `surprised`           | `browInnerUp`        |
 
 ## Integration with LiveKit
 

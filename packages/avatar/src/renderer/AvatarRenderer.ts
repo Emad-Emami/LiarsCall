@@ -22,7 +22,7 @@ export class AvatarRenderer {
   private morphTargetMeshes: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material | THREE.Material[]>[] = []
   private neckBone: THREE.Bone | null = null
 
-  constructor(private options: AvatarRendererOptions) {
+  constructor(options: AvatarRendererOptions) {
     this.renderer = new THREE.WebGLRenderer({
       canvas: options.canvas as HTMLCanvasElement,
       antialias: true,
@@ -50,8 +50,9 @@ export class AvatarRenderer {
     this.avatarRoot = gltf.scene
     this.scene.add(this.avatarRoot)
 
-    // Collect morph target meshes
+    // Collect morph target meshes and neck bone
     this.morphTargetMeshes = []
+    this.neckBone = null
     this.avatarRoot.traverse((obj) => {
       if (obj instanceof THREE.SkinnedMesh && obj.morphTargetInfluences) {
         this.morphTargetMeshes.push(
@@ -62,6 +63,21 @@ export class AvatarRenderer {
         this.neckBone = obj
       }
     })
+
+    // Frame on upper chest — ignores T-pose arm wingspan entirely
+    // Use only size.y to derive all framing values; head ≈ 1/8 of body height
+    const box = new THREE.Box3().setFromObject(this.avatarRoot)
+    const size = box.getSize(new THREE.Vector3())
+    const center = box.getCenter(new THREE.Vector3())
+
+    const targetY = box.min.y + size.y * 0.88
+    const target = new THREE.Vector3(center.x, targetY, center.z)
+    const headHeight = size.y * 0.14
+    const fovRad = this.camera.fov * (Math.PI / 180)
+    const distance = (headHeight * 2.2) / 2 / Math.tan(fovRad / 2)
+
+    this.camera.position.set(target.x, target.y, target.z + distance)
+    this.camera.lookAt(target)
   }
 
   applyTracking(result: TrackingResult): void {

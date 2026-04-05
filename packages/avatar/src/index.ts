@@ -1,4 +1,5 @@
 export * from './mediapipe/FaceTracker'
 export * from './renderer/AvatarRenderer'
+export * from './renderer/VRMAvatarRenderer'
 export * from './stream/VirtualCamera'
 export type * from './types'

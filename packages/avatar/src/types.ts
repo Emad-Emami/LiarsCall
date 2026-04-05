@@ -24,7 +24,6 @@ export type TrackingResult = {
 
 export type AvatarRendererOptions = {
   canvas: HTMLCanvasElement | OffscreenCanvas
-  modelUrl: string
   width: number
   height: number
 }
